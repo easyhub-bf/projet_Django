@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block titre %}Alertes de stock — StockPro{% endblock %}
+
+{% block contenu %}
+<div class="my-4">
+    <h2 class="fw-bold mb-1">
+        <i class="fas fa-triangle-exclamation me-2 text-danger"></i>
+        Alertes de stock
+    </h2>
+    <p class="text-muted">
+        {{ produits_en_alerte|length }} produit{{ produits_en_alerte|length|pluralize }}
+        en dessous du seuil d'alerte
+    </p>
+</div>
+
+{% if produits_en_alerte %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Référence</th>
+                        <th>Produit</th>
+                        <th>Catégorie</th>
+                        <th class="text-center">Quantité actuelle</th>
+                        <th class="text-center">Seuil d'alerte</th>
+                        <th class="text-center">Urgence</th>
+                        <th class="text-center pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for produit in produits_en_alerte %}
+                    <tr>
+                        <td class="ps-4">
+                            <span class="font-monospace small text-muted">{{ produit.reference }}</span>
+                        </td>
+                        <td>
+                            <a href="{{ produit.get_absolute_url }}"
+                               class="text-decoration-none fw-semibold text-dark">
+                                {{ produit.nom }}
+                            </a>
+                        </td>
+                        <td>
+                            {% if produit.categorie %}
+                            <span class="badge bg-light text-secondary border">{{ produit.categorie.nom }}</span>
+                            {% else %}<span class="text-muted">—</span>{% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if produit.quantite == 0 %}
+                            <span class="badge bg-danger fs-6 px-3">0 — Rupture</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark fs-6 px-3">{{ produit.quantite }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center text-muted">{{ produit.seuil_alerte }}</td>
+                        <td class="text-center">
+                            {% if produit.quantite == 0 %}
+                            <span class="badge bg-danger">Critique</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark">Faible</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center pe-4">
+                            <a href="{% url 'produit_update' produit.pk %}"
+                               class="btn btn-sm btn-primary">
+                                <i class="fas fa-pencil me-1"></i>Réapprovisionner
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% else %}
+<div class="card border-0 shadow-sm">
+    <div class="card-body text-center py-5 text-success">
+        <i class="fas fa-check-circle fa-4x mb-3 opacity-50"></i>
+        <h4>Tout est en ordre !</h4>
+        <p class="text-muted">Aucun produit n'est actuellement en dessous de son seuil d'alerte.</p>
+        <a href="{% url 'produit_list' %}" class="btn btn-outline-success mt-2">
+            <i class="fas fa-cubes me-2"></i>Voir tous les produits
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

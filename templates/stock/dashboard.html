@@ -1,0 +1,331 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titre %}Tableau de bord — StockPro{% endblock %}
+
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center my-4">
+    <div>
+        <h2 class="mb-0 fw-bold"><i class="fas fa-chart-pie me-2 text-primary"></i>Tableau de bord</h2>
+        <p class="text-muted mb-0 small">Vue d'ensemble du stock en temps réel</p>
+    </div>
+    {% if est_gestionnaire %}
+    <a href="{% url 'produit_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Ajouter un produit
+    </a>
+    {% endif %}
+</div>
+
+<!-- ========== CARTES KPI ========== -->
+<div class="row g-4 mb-4">
+    <!-- Total produits -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <p class="text-muted small mb-1">Total produits</p>
+                        <h3 class="fw-bold mb-0 text-primary">{{ total_produits }}</h3>
+                    </div>
+                    <div class="kpi-icon bg-primary-soft">
+                        <i class="fas fa-cubes fa-2x text-primary"></i>
+                    </div>
+                </div>
+                <p class="text-muted small mt-2 mb-0">
+                    <i class="fas fa-boxes me-1"></i>{{ nb_categories }} catégorie{{ nb_categories|pluralize }}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Valeur totale du stock -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <p class="text-muted small mb-1">Valeur du stock</p>
+                        <h3 class="fw-bold mb-0 text-success">
+                            {{ valeur_totale|floatformat:0 }} <small class="fs-6">FCFA</small>
+                        </h3>
+                    </div>
+                    <div class="kpi-icon bg-success-soft">
+                        <i class="fas fa-sack-dollar fa-2x text-success"></i>
+                    </div>
+                </div>
+                <p class="text-muted small mt-2 mb-0">
+                    <i class="fas fa-ban me-1 text-danger"></i>{{ produits_rupture }} en rupture
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Produits en alerte -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card border-0 shadow-sm h-100 {% if nb_alertes > 0 %}border-danger{% endif %}">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <p class="text-muted small mb-1">Produits en alerte</p>
+                        <h3 class="fw-bold mb-0 {% if nb_alertes > 0 %}text-danger{% else %}text-secondary{% endif %}">
+                            {{ nb_alertes }}
+                        </h3>
+                    </div>
+                    <div class="kpi-icon {% if nb_alertes > 0 %}bg-danger-soft{% else %}bg-secondary-soft{% endif %}">
+                        <i class="fas fa-triangle-exclamation fa-2x {% if nb_alertes > 0 %}text-danger{% else %}text-secondary{% endif %}"></i>
+                    </div>
+                </div>
+                <p class="small mt-2 mb-0">
+                    {% if nb_alertes > 0 %}
+                    <a href="{% url 'alertes' %}" class="text-danger text-decoration-none">
+                        <i class="fas fa-arrow-right me-1"></i>Voir les alertes
+                    </a>
+                    {% else %}
+                    <span class="text-success"><i class="fas fa-check me-1"></i>Stock en bon état</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Catégories -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card kpi-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <p class="text-muted small mb-1">Catégories actives</p>
+                        <h3 class="fw-bold mb-0 text-info">{{ nb_categories }}</h3>
+                    </div>
+                    <div class="kpi-icon bg-info-soft">
+                        <i class="fas fa-tags fa-2x text-info"></i>
+                    </div>
+                </div>
+                <p class="text-muted small mt-2 mb-0">
+                    <a href="{% url 'categorie_list' %}" class="text-decoration-none text-muted">
+                        <i class="fas fa-arrow-right me-1"></i>Voir les catégories
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ========== FIN CARTES KPI ========== -->
+
+<!-- ========== GRAPHIQUES ========== -->
+<div class="row g-4 mb-4">
+    <!-- Graphique barres : quantité par catégorie -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 pt-4 pb-0">
+                <h5 class="fw-semibold mb-0">
+                    <i class="fas fa-chart-bar me-2 text-primary"></i>
+                    Quantité en stock par catégorie
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="graphiqueBarres" height="280"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Graphique donut : répartition de la valeur -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 pt-4 pb-0">
+                <h5 class="fw-semibold mb-0">
+                    <i class="fas fa-chart-donut me-2 text-success"></i>
+                    Répartition de la valeur
+                </h5>
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <canvas id="graphiqueDonut" height="260"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ========== FIN GRAPHIQUES ========== -->
+
+<!-- ========== TABLEAUX INFÉRIEURS ========== -->
+<div class="row g-4">
+    <!-- Produits critiques (stock le plus faible) -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+                <h5 class="fw-semibold mb-0">
+                    <i class="fas fa-triangle-exclamation me-2 text-danger"></i>
+                    Produits les plus critiques
+                </h5>
+                <a href="{% url 'alertes' %}" class="btn btn-sm btn-outline-danger">
+                    Voir tout
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if produits_critiques %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="ps-4">Produit</th>
+                                <th class="text-center">Stock</th>
+                                <th class="text-center">Seuil</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for produit in produits_critiques %}
+                            <tr>
+                                <td class="ps-4">
+                                    <a href="{{ produit.get_absolute_url }}"
+                                       class="text-decoration-none fw-semibold">
+                                        {{ produit.nom|truncatechars:30 }}
+                                    </a>
+                                    <div class="text-muted small">{{ produit.reference }}</div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge {% if produit.quantite == 0 %}bg-danger{% else %}bg-warning text-dark{% endif %} fs-6">
+                                        {{ produit.quantite }}
+                                    </span>
+                                </td>
+                                <td class="text-center text-muted">{{ produit.seuil_alerte }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-success py-4">
+                    <i class="fas fa-check-circle fa-3x mb-3 opacity-50"></i>
+                    <p class="mb-0">Aucun produit en situation critique.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Dernières modifications -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white border-0 pt-4 pb-0 d-flex justify-content-between align-items-center">
+                <h5 class="fw-semibold mb-0">
+                    <i class="fas fa-clock-rotate-left me-2 text-secondary"></i>
+                    Activité récente
+                </h5>
+                <a href="{% url 'historique_list' %}" class="btn btn-sm btn-outline-secondary">
+                    Voir tout
+                </a>
+            </div>
+            <div class="card-body p-0">
+                {% if historique_recent %}
+                <div class="list-group list-group-flush">
+                    {% for entree in historique_recent %}
+                    <div class="list-group-item border-0 py-3">
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-{{ entree.get_action_badge_class }} me-3">
+                                {{ entree.get_action_display }}
+                            </span>
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold small">{{ entree.produit.nom|truncatechars:35 }}</div>
+                                <div class="text-muted" style="font-size: 0.78rem;">
+                                    par {{ entree.utilisateur_display }}
+                                    &mdash; {{ entree.date_action|date:"d/m/Y H:i" }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-inbox fa-3x mb-3 opacity-50"></i>
+                    <p class="mb-0">Aucune activité enregistrée.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<!-- ========== FIN TABLEAUX ========== -->
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Données transmises depuis Django vers Chart.js
+    const labelsCategories = {{ labels_categories_json|safe }};
+    const quantitesCategories = {{ quantites_categories_json|safe }};
+    const valeursCategories = {{ valeurs_categories_json|safe }};
+
+    // Palette de couleurs cohérente avec le design
+    const couleurs = [
+        '#1a3c5e', '#2e7d9e', '#4caf7d', '#f39c12',
+        '#e74c3c', '#9b59b6', '#1abc9c', '#e67e22'
+    ];
+
+    // Graphique en barres — quantité par catégorie
+    const ctxBarres = document.getElementById('graphiqueBarres').getContext('2d');
+    new Chart(ctxBarres, {
+        type: 'bar',
+        data: {
+            labels: labelsCategories,
+            datasets: [{
+                label: 'Quantité totale',
+                data: quantitesCategories,
+                backgroundColor: couleurs.slice(0, labelsCategories.length),
+                borderRadius: 6,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => ` ${ctx.parsed.y} unité(s)`
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 5 },
+                    grid: { color: '#f0f0f0' }
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // Graphique donut — répartition de la valeur du stock par catégorie
+    const ctxDonut = document.getElementById('graphiqueDonut').getContext('2d');
+    new Chart(ctxDonut, {
+        type: 'doughnut',
+        data: {
+            labels: labelsCategories,
+            datasets: [{
+                data: valeursCategories,
+                backgroundColor: couleurs.slice(0, labelsCategories.length),
+                borderWidth: 2,
+                borderColor: '#fff',
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '65%',
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: { padding: 12, font: { size: 12 } }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: ctx => ` ${ctx.parsed.toLocaleString('fr-FR')} FCFA`
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

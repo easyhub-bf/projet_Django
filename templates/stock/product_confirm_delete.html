@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block titre %}Supprimer {{ produit.nom }} — StockPro{% endblock %}
+
+{% block contenu %}
+<div class="my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'produit_list' %}">Produits</a></li>
+            <li class="breadcrumb-item active">Supprimer</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger border-2 shadow-sm">
+            <div class="card-header bg-danger text-white py-3">
+                <h5 class="mb-0">
+                    <i class="fas fa-triangle-exclamation me-2"></i>
+                    Confirmer la suppression
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="mb-3">Vous êtes sur le point de supprimer définitivement le produit :</p>
+
+                <div class="bg-light rounded-3 p-3 mb-4">
+                    <div class="fw-bold fs-5">{{ produit.nom }}</div>
+                    <div class="text-muted small">
+                        <span class="font-monospace">{{ produit.reference }}</span>
+                        {% if produit.categorie %} &mdash; {{ produit.categorie.nom }}{% endif %}
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge bg-secondary me-2">{{ produit.quantite }} unités en stock</span>
+                        <span class="badge bg-light text-dark border">
+                            Valeur : {{ produit.valeur_stock|floatformat:0 }} FCFA
+                        </span>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Attention :</strong> cette action est irréversible. Toutes les données
+                    du produit seront définitivement supprimées de la base de données.
+                </div>
+
+                <div class="d-flex gap-3">
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger px-4">
+                            <i class="fas fa-trash me-2"></i>Oui, supprimer définitivement
+                        </button>
+                    </form>
+                    <a href="{{ produit.get_absolute_url }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-times me-2"></i>Annuler
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

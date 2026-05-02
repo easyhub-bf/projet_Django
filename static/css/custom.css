@@ -1,0 +1,265 @@
+/* ============================================================
+   StockPro — Feuille de style personnalisée
+   Application de Gestion de Stock — Projet académique 2024-2025
+   On complète ici Bootstrap 5 avec nos propres styles cohérents.
+   ============================================================ */
+
+/* ---------- VARIABLES GLOBALES ---------- */
+:root {
+    --color-primary:     #1a3c5e;
+    --color-primary-light: #2e6da4;
+    --color-success:     #198754;
+    --color-danger:      #dc3545;
+    --color-warning:     #ffc107;
+    --color-info:        #0dcaf0;
+    --color-secondary:   #6c757d;
+    --color-bg:          #f4f6f9;
+    --color-card-bg:     #ffffff;
+    --color-border:      #e8ecf0;
+    --shadow-sm:         0 2px 8px rgba(0,0,0,.07);
+    --shadow-md:         0 4px 16px rgba(0,0,0,.10);
+    --radius-card:       0.75rem;
+    --navbar-height:     64px;
+}
+
+/* ---------- RESET ET BASE ---------- */
+body {
+    background-color: var(--color-bg);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 0.925rem;
+    color: #2d3748;
+}
+
+/* ---------- NAVBAR ---------- */
+.navbar-custom {
+    background: var(--color-primary);
+    height: var(--navbar-height);
+    border-bottom: 3px solid var(--color-primary-light);
+}
+
+.navbar-custom .navbar-brand {
+    letter-spacing: 0.04em;
+    font-size: 1.3rem;
+}
+
+.navbar-custom .nav-link {
+    color: rgba(255,255,255,.75) !important;
+    font-size: 0.88rem;
+    font-weight: 500;
+    padding: 0.5rem 0.85rem !important;
+    border-radius: 0.4rem;
+    transition: background .15s, color .15s;
+}
+
+.navbar-custom .nav-link:hover,
+.navbar-custom .nav-link.active {
+    color: #fff !important;
+    background: rgba(255,255,255,.12);
+}
+
+/* ---------- FOOTER ---------- */
+.footer-custom {
+    background: #fff;
+    border-top: 1px solid var(--color-border);
+    margin-top: 3rem;
+}
+
+/* ---------- CARTES KPI (DASHBOARD) ---------- */
+.kpi-card {
+    border-radius: var(--radius-card) !important;
+    transition: transform .15s, box-shadow .15s;
+}
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md) !important;
+}
+.kpi-icon {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Fond doux coloré pour les icônes KPI */
+.bg-primary-soft  { background: rgba(26, 60, 94, .10); }
+.bg-success-soft  { background: rgba(25, 135, 84, .10); }
+.bg-danger-soft   { background: rgba(220, 53, 69, .10); }
+.bg-warning-soft  { background: rgba(255, 193, 7, .15); }
+.bg-info-soft     { background: rgba(13, 202, 240, .12); }
+.bg-secondary-soft{ background: rgba(108, 117, 125, .10); }
+
+/* ---------- CARTES GÉNÉRALES ---------- */
+.card {
+    border-radius: var(--radius-card) !important;
+}
+.card-header {
+    border-radius: var(--radius-card) var(--radius-card) 0 0 !important;
+    font-size: 0.92rem;
+}
+
+/* ---------- TABLEAU PRODUITS ---------- */
+.table th {
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-secondary);
+    border-bottom: 2px solid var(--color-border);
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.table td {
+    vertical-align: middle;
+    border-color: var(--color-border);
+    padding: 0.85rem 0.75rem;
+}
+
+.table tbody tr:hover {
+    background-color: rgba(26, 60, 94, .03);
+}
+
+/* Ligne en alerte — légère teinte rouge */
+.table-row-alerte {
+    background-color: rgba(220, 53, 69, .04) !important;
+    border-left: 3px solid var(--color-danger);
+}
+.table-row-alerte:hover {
+    background-color: rgba(220, 53, 69, .08) !important;
+}
+
+/* ---------- BADGES ---------- */
+.badge {
+    font-weight: 500;
+    letter-spacing: 0.02em;
+}
+.font-monospace {
+    font-size: 0.82rem;
+}
+
+/* ---------- BOUTONS ---------- */
+.btn {
+    font-weight: 500;
+    border-radius: 0.45rem;
+    font-size: 0.88rem;
+}
+.btn-primary {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+.btn-primary:hover {
+    background-color: var(--color-primary-light);
+    border-color: var(--color-primary-light);
+}
+.btn-group-sm .btn {
+    padding: 0.3rem 0.55rem;
+}
+
+/* ---------- FORMULAIRES ---------- */
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--color-primary-light);
+    box-shadow: 0 0 0 0.2rem rgba(46, 109, 164, .2);
+}
+.form-label {
+    color: #4a5568;
+    margin-bottom: 0.35rem;
+}
+.input-group-text {
+    background-color: #f8fafc;
+    border-color: #ced4da;
+    color: var(--color-secondary);
+    font-size: 0.82rem;
+}
+
+/* ---------- ALERTES BOOTSTRAP ---------- */
+.alert {
+    border-radius: 0.6rem;
+    border-left-width: 4px;
+    font-size: 0.9rem;
+}
+.alert-success  { border-left-color: var(--color-success); }
+.alert-danger   { border-left-color: var(--color-danger); }
+.alert-warning  { border-left-color: var(--color-warning); }
+.alert-info     { border-left-color: var(--color-info); }
+
+/* ---------- PAGINATION ---------- */
+.pagination .page-link {
+    color: var(--color-primary);
+    border-color: var(--color-border);
+    border-radius: 0.4rem;
+    margin: 0 2px;
+    font-size: 0.85rem;
+}
+.pagination .page-item.active .page-link {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+.pagination .page-link:hover {
+    background-color: rgba(26, 60, 94, .08);
+    color: var(--color-primary);
+}
+
+/* ---------- FIL D'ARIANE ---------- */
+.breadcrumb {
+    font-size: 0.85rem;
+    background: none;
+    padding: 0;
+}
+.breadcrumb-item a {
+    color: var(--color-primary-light);
+    text-decoration: none;
+}
+.breadcrumb-item a:hover { text-decoration: underline; }
+
+/* ---------- GRAPHIQUES CHART.JS ---------- */
+canvas {
+    max-height: 320px;
+}
+
+/* ---------- PAGE DE CONNEXION ---------- */
+.min-vh-75 { min-height: 75vh; }
+
+/* ---------- DROPDOWN NAVBAR ---------- */
+.dropdown-menu {
+    border: none;
+    box-shadow: var(--shadow-md);
+    border-radius: 0.6rem;
+    font-size: 0.88rem;
+}
+.dropdown-item {
+    padding: 0.55rem 1.2rem;
+    border-radius: 0.4rem;
+    margin: 1px 4px;
+}
+.dropdown-item:hover { background-color: rgba(26,60,94,.07); }
+.dropdown-item.text-danger:hover {
+    background-color: rgba(220,53,69,.08);
+}
+
+/* ---------- LISTE GROUPE (historique, profil) ---------- */
+.list-group-item:hover {
+    background-color: rgba(26, 60, 94, .03);
+}
+
+/* ---------- MODAL ---------- */
+.modal-content {
+    border: none;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-md);
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 768px) {
+    .kpi-card .kpi-icon { display: none; }
+    .table-responsive { font-size: 0.82rem; }
+    .btn-group-sm .btn { padding: 0.25rem 0.4rem; }
+    h2.fw-bold { font-size: 1.4rem; }
+}
+
+@media (max-width: 576px) {
+    .container-fluid { padding-left: 1rem !important; padding-right: 1rem !important; }
+}

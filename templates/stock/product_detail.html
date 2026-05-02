@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block titre %}{{ produit.nom }} — StockPro{% endblock %}
+
+{% block contenu %}
+<div class="my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Accueil</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'produit_list' %}">Produits</a></li>
+            <li class="breadcrumb-item active">{{ produit.nom }}</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row g-4">
+    <!-- Fiche produit -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 pt-4 pb-0">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="badge bg-light text-secondary border font-monospace mb-2">
+                            {{ produit.reference }}
+                        </span>
+                        <h3 class="fw-bold mb-1">{{ produit.nom }}</h3>
+                        {% if produit.categorie %}
+                        <span class="badge bg-primary-soft text-primary">
+                            <i class="fas fa-tag me-1"></i>{{ produit.categorie.nom }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex gap-2">
+                        {% if est_gestionnaire %}
+                        <a href="{% url 'produit_update' produit.pk %}"
+                           class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-pencil me-1"></i>Modifier
+                        </a>
+                        <a href="{% url 'produit_delete' produit.pk %}"
+                           class="btn btn-outline-danger btn-sm">
+                            <i class="fas fa-trash me-1"></i>Supprimer
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if produit.description %}
+                <p class="text-muted mb-4">{{ produit.description }}</p>
+                {% endif %}
+
+                <!-- Indicateurs de stock -->
+                <div class="row g-3 mb-4">
+                    <div class="col-sm-4">
+                        <div class="text-center p-3 rounded-3 {% if produit.en_alerte %}bg-danger-soft{% else %}bg-success-soft{% endif %}">
+                            <div class="fs-2 fw-bold {% if produit.en_alerte %}text-danger{% else %}text-success{% endif %}">
+                                {{ produit.quantite }}
+                            </div>
+                            <div class="small text-muted">unités en stock</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="text-center p-3 rounded-3 bg-light">
+                            <div class="fs-4 fw-bold text-dark">
+                                {{ produit.prix_unitaire|floatformat:0 }}
+                            </div>
+                            <div class="small text-muted">FCFA/unité</div>
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="text-center p-3 rounded-3 bg-light">
+                            <div class="fs-4 fw-bold text-success">
+                                {{ produit.valeur_stock|floatformat:0 }}
+                            </div>
+                            <div class="small text-muted">FCFA (valeur totale)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerte de stock -->
+                {% if produit.en_alerte %}
+                <div class="alert alert-danger d-flex align-items-center">
+                    <i class="fas fa-triangle-exclamation fa-lg me-3"></i>
+                    <div>
+                        <strong>Stock en alerte !</strong>
+                        La quantité ({{ produit.quantite }}) est inférieure ou égale au seuil
+                        d'alerte ({{ produit.seuil_alerte }} unités).
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Métadonnées -->
+                <table class="table table-borderless table-sm text-muted small">
+                    <tr>
+                        <td class="fw-semibold" style="width:200px;">Seuil d'alerte</td>
+                        <td>{{ produit.seuil_alerte }} unités</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Ajouté par</td>
+                        <td>
+                            {% if produit.ajoute_par %}
+                                {{ produit.ajoute_par.get_full_name|default:produit.ajoute_par.username }}
+                            {% else %}—{% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Date d'ajout</td>
+                        <td>{{ produit.date_ajout|date:"d/m/Y à H:i" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold">Dernière modification</td>
+                        <td>{{ produit.date_modification|date:"d/m/Y à H:i" }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historique du produit -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-0 pt-4 pb-0">
+                <h5 class="fw-semibold mb-0">
+                    <i class="fas fa-clock-rotate-left me-2 text-secondary"></i>
+                    Historique des modifications
+                </h5>
+            </div>
+            <div class="card-body p-0">
+                {% if historique %}
+                <div class="list-group list-group-flush">
+                    {% for entree in historique %}
+                    <div class="list-group-item border-0 py-3 px-4">
+                        <div class="d-flex align-items-start">
+                            <span class="badge bg-{{ entree.get_action_badge_class }} me-3 mt-1" style="min-width:80px;">
+                                {{ entree.get_action_display }}
+                            </span>
+                            <div>
+                                <div class="small text-muted">
+                                    {{ entree.date_action|date:"d/m/Y à H:i" }}
+                                    &mdash;
+                                    <strong>{{ entree.utilisateur_display }}</strong>
+                                </div>
+                                {% if entree.detail %}
+                                <div class="small text-secondary mt-1">{{ entree.detail|truncatechars:100 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="px-4 py-3 border-top">
+                    <a href="{% url 'historique_list' %}" class="text-decoration-none small">
+                        <i class="fas fa-arrow-right me-1"></i>Voir tout l'historique
+                    </a>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-inbox fa-2x mb-2 opacity-50"></i>
+                    <p class="small mb-0">Aucune modification enregistrée.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
